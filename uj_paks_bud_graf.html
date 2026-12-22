@@ -1,5 +1,10 @@
-<!-- ver2 -->
-<!-- FAJLNEV: uj_paks_bud_graf_ver2.html (feltoltes elott a "_ver2" resz torlendo) -->
+<!-- ver5 -->
+<!-- FAJLNEV: uj_paks_bud_graf_ver5.html (feltoltes elott a "_ver5" resz torlendo) -->
+<!-- ver5 (2026.12.22.): háromnyelvű oldal (magyar / angol / német): gombok az
+     oldal tetején, ?lang=en vagy ?lang=de, a böngésző megjegyzi a választást.
+     Fordítások: a NYELVVÁLTÓ blokk SZOTAR táblája. A tengely és a buborék
+     dátuma a nyelvhez igazodik. Az adatok és a számítás nem változtak.
+     ver4 (2026.11.22.): az időszak szűrése valódi idő szerint történik. -->
 <!-- ver2 (2026.11.21.): KET adatfajlbol olvas: az orankenti (Budapest, Paks:
      uj_paks_bud_adat.txt) es a 15 perces (paksi merok + delta:
      uj_paks_bud_15p_adat.txt). A fo grafikonon az "Allomasok" valaszto dönti el,
@@ -190,6 +195,166 @@
     <div class="hint">Egérgörgővel nagyíthatsz / húzva eltolhatod a grafikont. A jelmagyarázatra kattintva egy-egy vonal elrejthető. A „Budapest + Paks” nézet óránkénti, a paksi mérők nézetei 15 perces adatot mutatnak (a 15 perces történet most kezd gyűlni). Az adatok minden oldal-újratöltéskor frissülnek.</div>
   </div>
 
+<script>
+/* NYELVVÁLTÓ (magyar / angol / német) - mind a négy oldalon ugyanez a blokk.
+   - A magyar szöveg az alap; az angol és német megfelelőt a SZOTAR adja:
+     "magyar szöveg": ["angol", "német"]. Új felirathoz ide kell egy sort írni.
+   - Nyelv: ?lang=en / ?lang=de / ?lang=hu a címben, különben a böngészőben
+     megjegyzett választás ("viz_lang"), különben magyar.
+   - T("szöveg") : fordítás a programból írt feliratokhoz.
+   - D("2026.12.22. 17:00") : dátum a választott nyelv formájában. */
+(function () {
+  var SZOTAR = {
+    "DUNA VÍZÁLLÁS": ["DANUBE WATER LEVEL", "DONAU-PEGEL"],
+    "Budapest Paks Mobil": ["Budapest Paks Mobile", "Budapest Paks Mobil"],
+    "Budapest, Paks vízállásai": ["Water levels: Budapest, Paks", "Wasserstände: Budapest, Paks"],
+    "Asztali nézet": ["Desktop view", "Desktop-Ansicht"],
+    "Mobil nézet": ["Mobile view", "Mobile Ansicht"],
+    "Grafikon megnyitása": ["Open chart", "Diagramm öffnen"],
+    "Grafikon asztali nézet": ["Chart, desktop view", "Diagramm, Desktop-Ansicht"],
+    "Grafikon": ["Chart", "Diagramm"],
+    "DUNA": ["DANUBE", "DONAU"],
+    "PAKS KÜSZÖB FELVÍZ": ["PAKS SILL, UPSTREAM", "PAKS SCHWELLE, OBERWASSER"],
+    "PAKS KÜSZÖB ALVÍZ": ["PAKS SILL, DOWNSTREAM", "PAKS SCHWELLE, UNTERWASSER"],
+    "PAKS KÜSZÖB": ["PAKS SILL", "PAKS SCHWELLE"],
+    "FELVÍZ": ["UPSTREAM", "OBERWASSER"],
+    "ALVÍZ": ["DOWNSTREAM", "UNTERWASSER"],
+    "FELVÍZ − ALVÍZ": ["UPSTREAM − DOWNSTREAM", "OBERWASSER − UNTERWASSER"],
+    "felvíz − alvíz": ["upstream − downstream", "Oberwasser − Unterwasser"],
+    "PAKS HŰTŐVÍZ CSATORNA": ["PAKS COOLING WATER CANAL", "PAKS KÜHLWASSERKANAL"],
+    "HŰTŐVÍZ CSATORNA": ["COOLING WATER CANAL", "KÜHLWASSERKANAL"],
+    "Paks küszöb vízszintkülönbség": ["Water level difference at the Paks sill", "Wasserstandsdifferenz an der Schwelle Paks"],
+    "nincs adat": ["no data", "keine Daten"],
+    "Forrás: Vízügyi honlap - mobilbarát verzió": ["Source: Hungarian water authority website - mobile version", "Quelle: Website der ungarischen Wasserwirtschaft - mobile Version"],
+    "Forrás: Vízügyi honlap": ["Source: Hungarian water authority website", "Quelle: Website der ungarischen Wasserwirtschaft"],
+    "Duna Grafikon Mobil": ["Danube chart, mobile", "Donau-Diagramm, mobil"],
+    "Budapest Paks Grafikon": ["Budapest Paks chart", "Budapest Paks Diagramm"],
+    "TELJES ADATBÁZIS": ["FULL DATABASE", "GESAMTE DATENBANK"],
+    "Asztali": ["Desktop", "Desktop"],
+    "← Asztali kijelző": ["← Desktop display", "← Desktop-Anzeige"],
+    "Mobil grafikon": ["Mobile chart", "Mobiles Diagramm"],
+    "Mobil kijelző": ["Mobile display", "Mobile Anzeige"],
+    "Budapest – Paks vízállás (teljes elérhető idősor)": ["Budapest – Paks water level (full available series)", "Wasserstand Budapest – Paks (gesamte Zeitreihe)"],
+    "Időszak": ["Period", "Zeitraum"],
+    "Bontás": ["Resolution", "Auflösung"],
+    "Nézet (csak min-max bontásnál)": ["View (min-max resolution only)", "Ansicht (nur bei Min-Max)"],
+    "Állomások a fő grafikonon": ["Stations on the main chart", "Stationen im Hauptdiagramm"],
+    "Maximum értékek": ["Maximum values", "Höchstwerte"],
+    "Minimum értékek": ["Minimum values", "Tiefstwerte"],
+    "Delta: Paks küszöb felvíz − alvíz": ["Delta: Paks sill, upstream − downstream", "Delta: Schwelle Paks, Oberwasser − Unterwasser"],
+    "Adatok betöltése...": ["Loading data...", "Daten werden geladen..."],
+    "Nagyítás visszaállítása": ["Reset zoom", "Zoom zurücksetzen"],
+    "← Vissza a mobil kijelzőre": ["← Back to mobile display", "← Zurück zur mobilen Anzeige"],
+    "Csippents/húzz a grafikonon a nagyításhoz. A jelmagyarázatra koppintva egy vonal elrejthető. A „Budapest + Paks” nézet óránkénti, a paksi mérők 15 perces adatot mutatnak (a 15 perces történet most kezd gyűlni). Az adatok minden újratöltéskor frissülnek.":
+      ["Pinch or drag on the chart to zoom. Tap the legend to hide a line. The “Budapest + Paks” view is hourly, the Paks gauges show 15-minute data (the 15-minute history has only just started). Data refresh on every reload.",
+       "Zum Zoomen im Diagramm mit zwei Fingern ziehen. Ein Tipp auf die Legende blendet eine Linie aus. „Budapest + Paks“ zeigt Stundenwerte, die Pegel in Paks 15-Minuten-Werte (diese Reihe beginnt erst). Die Daten werden bei jedem Neuladen aktualisiert."],
+    "Egérgörgővel nagyíthatsz / húzva eltolhatod a grafikont. A jelmagyarázatra kattintva egy-egy vonal elrejthető. A „Budapest + Paks” nézet óránkénti, a paksi mérők nézetei 15 perces adatot mutatnak (a 15 perces történet most kezd gyűlni). Az adatok minden oldal-újratöltéskor frissülnek.":
+      ["Zoom with the mouse wheel, drag to move the chart. Click the legend to hide a line. The “Budapest + Paks” view is hourly, the Paks gauge views show 15-minute data (the 15-minute history has only just started). Data refresh on every page reload.",
+       "Mit dem Mausrad zoomen, durch Ziehen verschieben. Ein Klick auf die Legende blendet eine Linie aus. „Budapest + Paks“ zeigt Stundenwerte, die Pegel-Ansichten in Paks 15-Minuten-Werte (diese Reihe beginnt erst). Die Daten werden bei jedem Neuladen aktualisiert."],
+    "Budapest": ["Budapest", "Budapest"],
+    "Paks (óránkénti)": ["Paks (hourly)", "Paks (stündlich)"],
+    "Paks hűtővíz csatorna": ["Paks cooling water canal", "Paks Kühlwasserkanal"],
+    "Paks küszöb felvíz": ["Paks sill, upstream", "Paks Schwelle, Oberwasser"],
+    "Paks küszöb alvíz": ["Paks sill, downstream", "Paks Schwelle, Unterwasser"],
+    "Delta (felvíz − alvíz)": ["Delta (upstream − downstream)", "Delta (Ober- − Unterwasser)"],
+    "Budapest + Paks (óránkénti)": ["Budapest + Paks (hourly)", "Budapest + Paks (stündlich)"],
+    "Paksi mérők (15 perces)": ["Paks gauges (15 min)", "Pegel Paks (15 Min.)"],
+    "Küszöb: felvíz + alvíz (15 perc)": ["Sill: up + downstream (15 min)", "Schwelle: Ober + Unter (15 Min.)"],
+    "24 óra": ["24 hours", "24 Stunden"],
+    "7 nap": ["7 days", "7 Tage"],
+    "30 nap": ["30 days", "30 Tage"],
+    "1 év": ["1 year", "1 Jahr"],
+    "Teljes": ["All", "Alles"],
+    "Nyers (óránkénti / 15 perces)": ["Raw (hourly / 15 min)", "Rohdaten (1 Std. / 15 Min.)"],
+    "Napi min-max": ["Daily min-max", "Tages-Min-Max"],
+    "Heti min-max": ["Weekly min-max", "Wochen-Min-Max"],
+    "Havi min-max": ["Monthly min-max", "Monats-Min-Max"],
+    "Éves min-max": ["Yearly min-max", "Jahres-Min-Max"],
+    "Egy grafikon": ["One chart", "Ein Diagramm"],
+    "Két panel (max / min külön)": ["Two panels (max / min)", "Zwei Felder (Max / Min)"],
+    "Pontok száma: ": ["Points: ", "Punkte: "],
+    "Betöltött pontok száma: ": ["Points loaded: ", "Geladene Punkte: "],
+    " | Legfrissebb: ": [" | Latest: ", " | Neuester Wert: "],
+    " | Hiba: ": [" | Error: ", " | Fehler: "],
+    " nem elérhető (HTTP ": [" not available (HTTP ", " nicht verfügbar (HTTP "]
+  };
+
+  var NYELV = "hu";
+  try { NYELV = new URLSearchParams(location.search).get("lang") || localStorage.getItem("viz_lang") || "hu"; } catch (e) {}
+  if (NYELV !== "en" && NYELV !== "de") NYELV = "hu";
+  try { localStorage.setItem("viz_lang", NYELV); } catch (e) {}
+  var I = NYELV === "en" ? 0 : 1;
+
+  function T(s) {
+    if (NYELV === "hu" || !Object.prototype.hasOwnProperty.call(SZOTAR, s)) return s;
+    return SZOTAR[s][I];
+  }
+
+  // "2026.12.22. 17:00" | "2026.12.22." | "2026.12." -> a nyelv szerinti forma
+  function D(s) {
+    var m = String(s).match(/^(\d{4})\.(\d{2})\.(?:(\d{2})\.)?(?:\s+(\d{2}:\d{2}))?$/);
+    if (NYELV === "hu" || !m) return s;
+    var honapok = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    var ki;
+    if (NYELV === "en") ki = (m[3] ? +m[3] + " " : "") + honapok[+m[2] - 1] + " " + m[1];
+    else ki = (m[3] ? m[3] + "." : "") + m[2] + "." + m[1];
+    return m[4] ? ki + ", " + m[4] : ki;
+  }
+
+  function fordit(szoveg) {
+    var s = szoveg.replace(/\s+/g, " ").trim();
+    if (!s) return null;
+    if (Object.prototype.hasOwnProperty.call(SZOTAR, s)) return SZOTAR[s][I];
+    var u = D(s);
+    if (/fkm|^DUNA /.test(u)) {
+      u = u.replace(/^DUNA /, T("DUNA") + " ")
+           .replace(/(\d+)[.,](\d) fkm/, (I === 0 ? "river km $1.$2" : "Strom-km $1,$2"))
+           .replace("vízmérce", I === 0 ? "gauge" : "Pegel");
+    }
+    return u === s ? null : u;
+  }
+
+  window.T = T;
+  window.D = D;
+  document.documentElement.lang = NYELV;
+
+  // 1. a már az oldalon lévő feliratok lefordítása
+  if (NYELV !== "hu") {
+    var bejaro = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    var n;
+    while ((n = bejaro.nextNode())) {
+      if (/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName)) continue;
+      var uj = fordit(n.nodeValue);
+      if (uj !== null) n.nodeValue = uj;
+    }
+    document.title = T(document.title);
+  }
+
+  // 2. a három nyelvi gomb az oldal tetejére
+  var sav = document.createElement("div");
+  sav.setAttribute("role", "group");
+  sav.setAttribute("aria-label", "Nyelv / Language / Sprache");
+  sav.style.cssText = "display:flex;gap:8px;justify-content:center;margin:2px 0 12px";
+  [["hu", "Magyar"], ["en", "English"], ["de", "Deutsch"]].forEach(function (p) {
+    var g = document.createElement("button");
+    g.type = "button";
+    g.textContent = p[1];
+    var aktiv = p[0] === NYELV;
+    g.style.cssText = "font-size:14px;font-weight:700;padding:8px 14px;border-radius:20px;border:1px solid #111;cursor:pointer;" +
+      (aktiv ? "background:#111;color:#fff" : "background:#fff;color:#111");
+    g.onclick = function () {
+      try { localStorage.setItem("viz_lang", p[0]); } catch (e) {}
+      var url = new URL(location.href);
+      url.searchParams.set("lang", p[0]);
+      location.href = url.toString();
+    };
+    sav.appendChild(g);
+  });
+  var doboz = document.querySelector(".wrap, .container") || document.body;
+  doboz.insertBefore(sav, doboz.firstChild);
+})();
+</script>
+
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom"></script>
   <script>
@@ -259,7 +424,7 @@
       const url = h.fajl + "?t=" + Date.now();   // a ?t=... megakadalyozza a gyorsitotarazast
       return fetch(url)
         .then(function (valasz) {
-          if (!valasz.ok) { throw new Error(h.fajl + " nem elerheto (HTTP " + valasz.status + ")"); }
+          if (!valasz.ok) { throw new Error(h.fajl + T(" nem elérhető (HTTP ") + valasz.status + ")"); }
           return valasz.text();
         })
         .then(function (szoveg) {
@@ -445,7 +610,7 @@
       div.innerHTML = "";
       lista.forEach(function (elem) {
         const gomb = document.createElement("button");
-        gomb.textContent = elem.felirat;
+        gomb.textContent = T(elem.felirat);
         gomb.dataset.kulcs = elem.kulcs;
         gomb.onclick = function () { kattintas(elem.kulcs); };
         div.appendChild(gomb);
@@ -519,7 +684,7 @@
     // Egy vonal (dataset) leirasa. szaggatott = true: a "min" vonalak.
     function vonal(felirat, adat, szin, szaggatott, spanGaps) {
       const v = {
-        label: felirat, data: adat, borderColor: szin, backgroundColor: "transparent",
+        label: T(felirat), data: adat, borderColor: szin, backgroundColor: "transparent",
         borderWidth: 2, pointRadius: 0, spanGaps: spanGaps, tension: 0.1
       };
       if (szaggatott) v.borderDash = [6, 4];
@@ -533,12 +698,14 @@
         maintainAspectRatio: false,
         interaction: { mode: "index", intersect: false },
         scales: {
-          x: { ticks: { maxTicksLimit: maxTick, autoSkip: true } },
+          x: { ticks: { maxTicksLimit: maxTick, autoSkip: true,
+            callback: function (ertek) { return D(this.getLabelForValue(ertek)); } } },
           y: { title: { display: true, text: "cm" } }
         },
         plugins: {
           legend: { position: "top", labels: MOBIL ? { boxWidth: 12, font: { size: 10 } } : {} },
-          zoom: alapZoomBeallitas()
+          zoom: alapZoomBeallitas(),
+          tooltip: { callbacks: { title: function (t) { return t.length ? D(t[0].label) : ""; } } }
         }
       };
     }
@@ -569,10 +736,10 @@
     // Az info-sor: pontok szama, legfrissebb idopont, es ha egy adatfajl
     // nem tolthetо be, ennek jelzese.
     function infoSzoveg(cimkek) {
-      let szoveg = (MOBIL ? "Pontok száma: " : "Betöltött pontok száma: ") + cimkek.length +
-        (cimkek.length > 0 ? " | Legfrissebb: " + cimkek[cimkek.length - 1] : "");
+      let szoveg = T(MOBIL ? "Pontok száma: " : "Betöltött pontok száma: ") + cimkek.length +
+        (cimkek.length > 0 ? T(" | Legfrissebb: ") + D(cimkek[cimkek.length - 1]) : "");
       ADATHALMAZOK.forEach(function (h) {
-        if (ADAT[h.kulcs].hiba) { szoveg += " | Hiba: " + ADAT[h.kulcs].hiba; }
+        if (ADAT[h.kulcs].hiba) { szoveg += T(" | Hiba: ") + ADAT[h.kulcs].hiba; }
       });
       document.getElementById("info").textContent = szoveg;
     }
@@ -584,14 +751,14 @@
       if (aktivBontas === "nyers") {
         cimkek = szurt.cimkek;
         sorozatok.forEach(function (s) {
-          datasets.push(vonal(s.felirat + " (cm)", szurt.ertekek[s.kulcs], s.szin, false, false));
+          datasets.push(vonal(T(s.felirat) + " (cm)", szurt.ertekek[s.kulcs], s.szin, false, false));
         });
       } else {
         const agg = aggregalasMinMax(szurt.cimkek, szurt.ertekek, aktivBontas, cs.sorozatok);
         cimkek = agg.cimkek;
         sorozatok.forEach(function (s) {
-          datasets.push(vonal(s.felirat + " max", agg.max[s.kulcs], s.szin, false, true));
-          datasets.push(vonal(s.felirat + " min", agg.min[s.kulcs], s.szin, true, true));
+          datasets.push(vonal(T(s.felirat) + " max", agg.max[s.kulcs], s.szin, false, true));
+          datasets.push(vonal(T(s.felirat) + " min", agg.min[s.kulcs], s.szin, true, true));
         });
       }
 
@@ -611,8 +778,8 @@
       if (chartMax) { chartMax.destroy(); chartMax = null; }
       if (chartMin) { chartMin.destroy(); chartMin = null; }
 
-      const maxVonalak = sorozatok.map(function (s) { return vonal(s.felirat + " max", agg.max[s.kulcs], s.szin, false, true); });
-      const minVonalak = sorozatok.map(function (s) { return vonal(s.felirat + " min", agg.min[s.kulcs], s.szin, false, true); });
+      const maxVonalak = sorozatok.map(function (s) { return vonal(T(s.felirat) + " max", agg.max[s.kulcs], s.szin, false, true); });
+      const minVonalak = sorozatok.map(function (s) { return vonal(T(s.felirat) + " min", agg.min[s.kulcs], s.szin, false, true); });
 
       chartMax = new Chart(document.getElementById("chart-max").getContext("2d"), {
         type: "line", data: { labels: agg.cimkek, datasets: maxVonalak }, options: chartBeallitasok(MOBIL ? 6 : 12)
@@ -632,7 +799,7 @@
 
       if (aktivBontas === "nyers") {
         cimkek = szurt.cimkek;
-        datasets = [vonal(s.felirat + " (cm)", szurt.ertekek.dl, s.szin, false, false)];
+        datasets = [vonal(T(s.felirat) + " (cm)", szurt.ertekek.dl, s.szin, false, false)];
       } else {
         const agg = aggregalasMinMax(szurt.cimkek, szurt.ertekek, aktivBontas, ["dl"]);
         cimkek = agg.cimkek;
